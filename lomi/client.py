@@ -53,6 +53,7 @@ class LomiClient:
         self.api_keys = ApiKeysService(self)
         self.charges = ChargesService(self)
         self.checkout_sessions = CheckoutSessionsService(self)
+        self.company_formations = CompanyFormationsService(self)
         self.coupons = CouponsService(self)
         self.customers = CustomersService(self)
         self.disputes = DisputesService(self)
