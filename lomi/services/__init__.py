@@ -3,6 +3,7 @@ from .accounts import AccountsService
 from .api_keys import ApiKeysService
 from .charges import ChargesService
 from .checkout_sessions import CheckoutSessionsService
+from .company_formations import CompanyFormationsService
 from .coupons import CouponsService
 from .customers import CustomersService
 from .disputes import DisputesService

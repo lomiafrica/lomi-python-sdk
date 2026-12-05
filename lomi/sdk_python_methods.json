@@ -34,6 +34,18 @@
       "list",
       "listAll"
     ],
+    "companyFormations": [
+      "create",
+      "createCheckout",
+      "get",
+      "getQuote",
+      "getRequirements",
+      "list",
+      "listAll",
+      "submit",
+      "update",
+      "uploadDocument"
+    ],
     "coupons": [
       "create",
       "delete",
@@ -269,6 +281,18 @@
       "get",
       "list",
       "list_all"
+    ],
+    "company_formations": [
+      "create",
+      "create_checkout",
+      "get",
+      "get_quote",
+      "get_requirements",
+      "list",
+      "list_all",
+      "submit",
+      "update",
+      "upload_document"
     ],
     "coupons": [
       "create",
