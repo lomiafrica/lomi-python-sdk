@@ -10,7 +10,7 @@ Accounts (``acct_…``):
 * **Separate charges and transfers**: charge with a ``transfer_group`` and move
   funds later with :meth:`TransfersResource.create`.
 
-Transfers, login links and account sessions are Operator-level calls: they use
+Transfers and every ``client.network`` call are Operator-level calls: they use
 your Operator API key and never send ``Lomi-Account`` (this module strips the
 client default for those routes).
 
@@ -198,7 +198,7 @@ class BalanceResource(ClientBase):
 
 
 class NetworkAccountsResource(ClientBase):
-    """``/network/accounts/{account}/…`` — Member Account helpers."""
+    """``/network/accounts`` — Member Accounts managed by your Operator."""
 
     def create_login_link(self, account: str) -> Dict[str, Any]:
         """Single-use dashboard login link for a Member Account.
@@ -208,6 +208,137 @@ class NetworkAccountsResource(ClientBase):
         """
         return self._request(
             "POST", f"/network/accounts/{account}/login_links", account=OPERATOR
+        )
+
+    def list(self, **filters: Any) -> Dict[str, Any]:
+        """List members (``GET /network/accounts``): ``limit``, ``cursor``, ``search``, ``status``."""
+        return self._request(
+            "GET", "/network/accounts", params=_drop_none(filters), account=OPERATOR
+        )
+
+    def retrieve(self, account: str) -> Dict[str, Any]:
+        """Read one member (``GET /network/accounts/{account}``)."""
+        return self._request("GET", f"/network/accounts/{account}", account=OPERATOR)
+
+    get = retrieve
+
+    def update(self, account: str, **fields: Any) -> Dict[str, Any]:
+        """Set ``status`` to restricted, suspended or terminated (``PATCH /network/accounts/{account}``)."""
+        return self._request(
+            "PATCH", f"/network/accounts/{account}", data=_drop_none(fields), account=OPERATOR
+        )
+
+    def activate(self, account: str, **fields: Any) -> Dict[str, Any]:
+        """Activate the membership and grant capabilities (``POST …/activate``)."""
+        return self._request(
+            "POST", f"/network/accounts/{account}/activate", data=_drop_none(fields), account=OPERATOR
+        )
+
+    def set_capability(self, account: str, **fields: Any) -> Dict[str, Any]:
+        """Grant or revoke one capability (``POST …/capabilities``)."""
+        return self._request(
+            "POST", f"/network/accounts/{account}/capabilities", data=_drop_none(fields), account=OPERATOR
+        )
+
+    def set_fee_rule(self, account: str, fee_rule_id: Optional[str]) -> Dict[str, Any]:
+        """Assign a member fee rule, or ``None`` to use the default (``POST …/fee-rule``)."""
+        return self._request(
+            "POST", f"/network/accounts/{account}/fee-rule", data={"fee_rule_id": fee_rule_id}, account=OPERATOR
+        )
+
+    def upload_document(self, account: str, **fields: Any) -> Dict[str, Any]:
+        """Send a verification document (``POST …/documents``)."""
+        return self._request(
+            "POST", f"/network/accounts/{account}/documents", data=_drop_none(fields), account=OPERATOR
+        )
+
+    def get_kyc(self, account: str) -> Dict[str, Any]:
+        """Verification status and requirements (``GET …/kyc``)."""
+        return self._request("GET", f"/network/accounts/{account}/kyc", account=OPERATOR)
+
+    def list_payout_methods(self, account: str) -> Any:
+        """Member payout methods (``GET …/payout-methods``)."""
+        return self._request("GET", f"/network/accounts/{account}/payout-methods", account=OPERATOR)
+
+    def create_payout_method(self, account: str, **fields: Any) -> Dict[str, Any]:
+        """Add a payout method for a member you provisioned (``POST …/payout-methods``).
+
+        Mobile money takes ``mobile_provider="wave"`` or ``"mtn"``.
+        """
+        return self._request(
+            "POST", f"/network/accounts/{account}/payout-methods", data=_drop_none(fields), account=OPERATOR
+        )
+
+    def delete_payout_method(self, account: str, id: str) -> Any:
+        """Remove a member payout method (``DELETE …/payout-methods/{id}``)."""
+        return self._request(
+            "DELETE", f"/network/accounts/{account}/payout-methods/{id}", account=OPERATOR
+        )
+
+
+class NetworkEnrollmentsResource(ClientBase):
+    """``/network/enrollments`` — member invites."""
+
+    def create(self, **fields: Any) -> Dict[str, Any]:
+        """Create an invite; the response carries ``invite_url`` (``POST /network/enrollments``)."""
+        return self._request("POST", "/network/enrollments", data=_drop_none(fields), account=OPERATOR)
+
+    def list(self, **filters: Any) -> Dict[str, Any]:
+        """List invites, or pass ``email`` to find one (``GET /network/enrollments``)."""
+        return self._request(
+            "GET", "/network/enrollments", params=_drop_none(filters), account=OPERATOR
+        )
+
+    def cancel(self, id: str) -> Dict[str, Any]:
+        """Revoke an open invite (``POST /network/enrollments/{id}/cancel``)."""
+        return self._request("POST", f"/network/enrollments/{id}/cancel", account=OPERATOR)
+
+    def send(self, id: str, **fields: Any) -> Dict[str, Any]:
+        """Email the invite link again (``POST /network/enrollments/{id}/send``)."""
+        return self._request(
+            "POST", f"/network/enrollments/{id}/send", data=_drop_none(fields), account=OPERATOR
+        )
+
+
+class NetworkProfileResource(ClientBase):
+    """``/network/profile`` and ``/network/live-requests`` — Operator setup."""
+
+    def retrieve(self) -> Dict[str, Any]:
+        """Read the Operator profile (``GET /network/profile``)."""
+        return self._request("GET", "/network/profile", account=OPERATOR)
+
+    get = retrieve
+
+    def setup(self, **fields: Any) -> Dict[str, Any]:
+        """Create the Operator profile and collectors (``POST /network/profile``)."""
+        return self._request("POST", "/network/profile", data=_drop_none(fields), account=OPERATOR)
+
+    def update(self, **fields: Any) -> Dict[str, Any]:
+        """Change the Operator profile (``PATCH /network/profile``)."""
+        return self._request("PATCH", "/network/profile", data=_drop_none(fields), account=OPERATOR)
+
+    def request_live(self, **fields: Any) -> Dict[str, Any]:
+        """Ask lomi. for live access (``POST /network/live-requests``)."""
+        return self._request(
+            "POST", "/network/live-requests", data=_drop_none(fields), account=OPERATOR
+        )
+
+
+class NetworkFeeRulesResource(ClientBase):
+    """``/network/fee-rules`` — Operator fee rules."""
+
+    def list(self) -> Any:
+        """List fee rules (``GET /network/fee-rules``)."""
+        return self._request("GET", "/network/fee-rules", account=OPERATOR)
+
+    def create(self, **fields: Any) -> Dict[str, Any]:
+        """Create a fee rule (``POST /network/fee-rules``)."""
+        return self._request("POST", "/network/fee-rules", data=_drop_none(fields), account=OPERATOR)
+
+    def update(self, id: str, **fields: Any) -> Dict[str, Any]:
+        """Change a fee rule; ``is_default=True`` makes it the default (``PATCH /network/fee-rules/{id}``)."""
+        return self._request(
+            "PATCH", f"/network/fee-rules/{id}", data=_drop_none(fields), account=OPERATOR
         )
 
 
@@ -235,9 +366,12 @@ class NetworkAccountSessionsResource(ClientBase):
 
 
 class NetworkResource(ClientBase):
-    """``client.network`` — login links and account sessions."""
+    """``client.network`` — Operator profile, fee rules, invites, members, sessions."""
 
     def __init__(self, client: Any):
         super().__init__(client)
+        self.profile = NetworkProfileResource(client)
+        self.fee_rules = NetworkFeeRulesResource(client)
+        self.enrollments = NetworkEnrollmentsResource(client)
         self.accounts = NetworkAccountsResource(client)
         self.account_sessions = NetworkAccountSessionsResource(client)

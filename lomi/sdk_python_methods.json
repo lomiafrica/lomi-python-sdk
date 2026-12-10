@@ -84,7 +84,15 @@
     ],
     "paymentLinks": ["archive", "create", "get", "list", "listAll", "update"],
     "paymentRequests": ["create", "get", "list", "listAll"],
-    "payoutMethods": ["create", "list", "listAll"],
+    "payoutMethods": [
+      "create",
+      "delete",
+      "get",
+      "list",
+      "listAll",
+      "setDefault",
+      "update"
+    ],
     "payouts": ["create", "get", "list", "listAll"],
     "products": [
       "addPrice",
@@ -102,8 +110,10 @@
     "riskAssessments": ["findOne", "listAssessments"],
     "settings": [
       "getCheckout",
+      "getCustomerPortal",
       "getStorefront",
       "updateCheckout",
+      "updateCustomerPortal",
       "updateStorefront"
     ],
     "settlements": [
@@ -247,7 +257,15 @@
     ],
     "payment_links": ["archive", "create", "get", "list", "list_all", "update"],
     "payment_requests": ["create", "get", "list", "list_all"],
-    "payout_methods": ["create", "list", "list_all"],
+    "payout_methods": [
+      "create",
+      "delete",
+      "get",
+      "list",
+      "list_all",
+      "set_default",
+      "update"
+    ],
     "payouts": ["create", "get", "list", "list_all"],
     "products": [
       "add_price",
@@ -265,8 +283,10 @@
     "risk_assessments": ["find_one", "list_assessments"],
     "settings": [
       "get_checkout",
+      "get_customer_portal",
       "get_storefront",
       "update_checkout",
+      "update_customer_portal",
       "update_storefront"
     ],
     "settlements": [
