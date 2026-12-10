@@ -217,3 +217,32 @@ class TestNetworkResources(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNetworkOperatorRoutes(unittest.TestCase):
+    def test_operator_routes_never_send_lomi_account(self):
+        c = _client(account="acct_member")
+        calls = [
+            (lambda: c.network.enrollments.create(email="a@b.co"), "POST", "/network/enrollments"),
+            (lambda: c.network.enrollments.list(status="pending"), "GET", "/network/enrollments"),
+            (lambda: c.network.accounts.get_kyc("acct_1"), "GET", "/network/accounts/acct_1/kyc"),
+            (lambda: c.network.accounts.activate("acct_1"), "POST", "/network/accounts/acct_1/activate"),
+            (
+                lambda: c.network.accounts.create_payout_method(
+                    "acct_1", payout_method_type="mobile_money", mobile_provider="mtn"
+                ),
+                "POST",
+                "/network/accounts/acct_1/payout-methods",
+            ),
+            (lambda: c.network.profile.request_live(description="x"), "POST", "/network/live-requests"),
+            (lambda: c.network.fee_rules.update("fr_1", is_default=True), "PATCH", "/network/fee-rules/fr_1"),
+        ]
+        for fn, method, path in calls:
+            with mock.patch.object(
+                c.session, "request", return_value=_FakeResponse({"ok": True})
+            ) as req:
+                fn()
+            args = req.call_args
+            self.assertEqual(args.kwargs["method"], method)
+            self.assertTrue(args.kwargs["url"].endswith(path), args.kwargs["url"])
+            self.assertNotIn("Lomi-Account", _sent_headers(c.session, args))
