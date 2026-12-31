@@ -347,4 +347,4 @@ Authentication schemes defined for the API:
 
 ## Author
 
-hello@lomi.africa
+hello@lomihq.com
